@@ -18,7 +18,7 @@ export async function Header() {
       <header className="sticky top-0 z-50 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85">
         <div className="container-x flex h-[72px] items-center gap-4 lg:gap-8">
           <MobileMenu nav={nav} />
-          <Logo className="text-[44px] md:text-[48px]" />
+          <Logo className="text-[38px] sm:text-[44px] md:text-[48px]" />
           <nav aria-label="Categories" className="hidden h-full items-stretch gap-7 lg:flex">
             {nav.map((n) => (
               <Link key={n.href} href={n.href} className="flex items-center border-b-2 border-transparent text-[14.5px] font-medium transition-colors hover:border-gold">{n.label}</Link>

@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { X, Minus, Plus, ShoppingBag } from "lucide-react";
 import { useCart } from "./CartProvider";
 import { ProductImage } from "@/components/ProductImage";
@@ -9,22 +10,38 @@ import { site } from "@/lib/site";
 
 export function CartDrawer() {
   const { lines, open, setOpen, setQty, remove, subtotal, count } = useCart();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => setMounted(true), []);
   useEffect(() => {
     if (!open) return;
     const k = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    document.addEventListener("keydown", k); document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", k);
+    document.body.style.overflow = "hidden";
     return () => { document.removeEventListener("keydown", k); document.body.style.overflow = ""; };
   }, [open, setOpen]);
+
   const left = site.freeShippingMin - subtotal;
 
-  return (
+  if (!mounted) return null;
+
+  return createPortal(
     <>
-      <div onClick={() => setOpen(false)} className={`fixed inset-0 z-[60] bg-ink/40 transition-opacity duration-300 ${open ? "opacity-100" : "pointer-events-none opacity-0"}`} />
-      <aside aria-label="Shopping bag" aria-hidden={!open} inert={!open}
-        className={`fixed inset-y-0 right-0 z-[70] flex w-full max-w-[440px] flex-col bg-paper transition-[transform,visibility] duration-300 ease-out-soft ${open ? "visible translate-x-0 shadow-2xl" : "invisible translate-x-full"}`}>
+      <div
+        onClick={() => setOpen(false)}
+        className={`fixed inset-0 z-[80] bg-ink/45 backdrop-blur-[2px] transition-opacity duration-300 ${open ? "opacity-100" : "pointer-events-none opacity-0"}`}
+      />
+      <aside
+        aria-label="Shopping bag"
+        aria-hidden={!open}
+        inert={!open}
+        className={`fixed inset-y-0 right-0 z-[90] flex h-dvh w-full max-w-[440px] flex-col bg-paper transition-[transform,visibility] duration-300 ease-out-soft ${open ? "visible translate-x-0 shadow-2xl" : "invisible translate-x-full"}`}
+      >
         <div className="flex items-center justify-between border-b border-line px-6 py-5">
           <h2 className="text-2xl">Your bag <span className="font-sans text-base text-muted">({count})</span></h2>
-          <button onClick={() => setOpen(false)} aria-label="Close bag" className="grid size-11 place-items-center rounded-full hover:bg-shell"><X size={20} /></button>
+          <button type="button" onClick={() => setOpen(false)} aria-label="Close bag" className="grid size-11 place-items-center rounded-full hover:bg-shell">
+            <X size={20} />
+          </button>
         </div>
 
         {lines.length === 0 ? (
@@ -38,7 +55,9 @@ export function CartDrawer() {
           <>
             <div className="border-b border-line bg-blush-soft px-6 py-3 text-[13.5px]">
               {left > 0 ? <>You’re <b>{inr(left)}</b> away from free delivery</> : <>Your order ships <b>free</b></>}
-              <div className="mt-2 h-1 overflow-hidden rounded bg-white"><div className="h-full bg-gold transition-all" style={{ width: `${Math.min(100, (subtotal / site.freeShippingMin) * 100)}%` }} /></div>
+              <div className="mt-2 h-1 overflow-hidden rounded bg-white">
+                <div className="h-full bg-gold transition-all" style={{ width: `${Math.min(100, (subtotal / site.freeShippingMin) * 100)}%` }} />
+              </div>
             </div>
             <ul className="flex-1 divide-y divide-line overflow-y-auto px-6">
               {lines.map((l) => (
@@ -54,11 +73,11 @@ export function CartDrawer() {
                     {l.option && <span className="mt-0.5 text-[13px] text-muted">{l.option}</span>}
                     <div className="mt-auto flex items-center justify-between pt-3">
                       <div className="flex items-center border border-line">
-                        <button aria-label="Decrease" onClick={() => setQty(l.key, l.quantity - 1)} className="grid size-9 place-items-center hover:bg-shell"><Minus size={14} /></button>
+                        <button type="button" aria-label="Decrease" onClick={() => setQty(l.key, l.quantity - 1)} className="grid size-9 place-items-center hover:bg-shell"><Minus size={14} /></button>
                         <span className="w-8 text-center text-sm">{l.quantity}</span>
-                        <button aria-label="Increase" disabled={l.quantity >= l.stock} onClick={() => setQty(l.key, l.quantity + 1)} className="grid size-9 place-items-center hover:bg-shell disabled:opacity-30"><Plus size={14} /></button>
+                        <button type="button" aria-label="Increase" disabled={l.quantity >= l.stock} onClick={() => setQty(l.key, l.quantity + 1)} className="grid size-9 place-items-center hover:bg-shell disabled:opacity-30"><Plus size={14} /></button>
                       </div>
-                      <button onClick={() => remove(l.key)} className="text-[13px] text-muted underline underline-offset-4 hover:text-ink">Remove</button>
+                      <button type="button" onClick={() => remove(l.key)} className="text-[13px] text-muted underline underline-offset-4 hover:text-ink">Remove</button>
                     </div>
                   </div>
                 </li>
@@ -73,6 +92,7 @@ export function CartDrawer() {
           </>
         )}
       </aside>
-    </>
+    </>,
+    document.body,
   );
 }

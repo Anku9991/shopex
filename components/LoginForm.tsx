@@ -1,11 +1,9 @@
 "use client";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
 export function LoginForm({ next }: { next: string }) {
-  const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -31,17 +29,19 @@ export function LoginForm({ next }: { next: string }) {
 
     if (mode === "signin") {
       const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
-      setBusy(false);
       if (error) {
+        setBusy(false);
+        const m = error.message.toLowerCase();
         setErr(
-          error.message.toLowerCase().includes("invalid login")
+          m.includes("invalid login")
             ? "Incorrect email or password. Please check and try again."
-            : error.message,
+            : m.includes("not confirmed")
+              ? "Your email is not confirmed yet. In Supabase → Authentication → Users, confirm this user (or turn off 'Confirm email' under Email Provider)."
+              : error.message,
         );
         return;
       }
-      router.replace(next);
-      router.refresh();
+      window.location.assign(next);
       return;
     }
 
@@ -59,9 +59,9 @@ export function LoginForm({ next }: { next: string }) {
         emailRedirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
       },
     });
-    setBusy(false);
 
     if (error) {
+      setBusy(false);
       setErr(
         error.message.toLowerCase().includes("rate limit")
           ? "Too many verification emails sent right now. Please try again in a few minutes."
@@ -71,9 +71,9 @@ export function LoginForm({ next }: { next: string }) {
     }
 
     if (data.session) {
-      router.replace(next);
-      router.refresh();
+      window.location.assign(next);
     } else {
+      setBusy(false);
       setInfo(`Account created for ${email.trim()}. Check your inbox to confirm your email, then sign in.`);
       setMode("signin");
     }

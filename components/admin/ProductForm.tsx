@@ -120,7 +120,7 @@ export function ProductForm({ categories, product: p }: { categories: Category[]
           <div><L htmlFor="options">Choices, separated by commas</L><input id="options" name="options" defaultValue={p?.options?.join(", ")} placeholder="S, M, L, XL" className="field" /></div>
         </section>
 
-        <div className="sticky bottom-4 space-y-3 rounded-md border border-line bg-white p-4 shadow-lg">
+        <div className="sticky bottom-4 z-20 space-y-3 rounded-md border border-line bg-white p-4 shadow-lg">
           {state?.error && <p role="alert" className="text-[14px] text-danger">{state.error}</p>}
           {state?.ok && <p role="status" className="text-[14px] text-success">{state.message}</p>}
           <button disabled={pending || uploading > 0} className="btn-dark w-full">{pending ? "Saving…" : p ? "Save changes" : "Create product"}</button>

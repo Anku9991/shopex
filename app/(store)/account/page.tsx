@@ -29,8 +29,8 @@ async function updateProfile(formData: FormData) {
   redirect("/account?saved=1");
 }
 
-export default async function Account({ searchParams }: { searchParams: Promise<{ saved?: string }> }) {
-  const [{ saved }, profile] = await Promise.all([searchParams, getProfile()]);
+export default async function Account({ searchParams }: { searchParams: Promise<{ saved?: string; admin_denied?: string }> }) {
+  const [{ saved, admin_denied }, profile] = await Promise.all([searchParams, getProfile()]);
   if (!profile) redirect("/login?next=/account");
   const sb = await supabaseServer();
   const { data: orders } = await sb.from("orders").select("*").order("created_at", { ascending: false }).limit(50);
@@ -48,6 +48,14 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           <form action={signOut}><button className="btn-line">Sign out</button></form>
         </div>
       </div>
+
+      {admin_denied && profile.role !== "admin" && profile.role !== "staff" && (
+        <div role="alert" className="mt-8 border border-danger/30 bg-blush-soft p-5 text-[14.5px]">
+          <p className="font-semibold text-ink">Admin access is not enabled for {profile.email} yet (current role: {profile.role}).</p>
+          <p className="mt-1 text-muted">Run this in your Supabase SQL Editor, then refresh:</p>
+          <pre className="mt-2 overflow-x-auto bg-ink p-3 text-[12.5px] text-paper">{`update public.profiles set role = 'admin'\nwhere id = (select id from auth.users where email = '${profile.email ?? "your-email@example.com"}');`}</pre>
+        </div>
+      )}
 
       <section className="mt-10 border border-line bg-shell/50 p-6">
         <h2 className="text-2xl">Profile details</h2>
