@@ -23,6 +23,9 @@ export const site = {
   address: "Your registered business address, City, State, PIN",
   gstin: "",
   instagram: "https://instagram.com/",
+  youtube: "https://youtube.com/",
+  facebook: "https://facebook.com/",
+  x: "https://x.com/",
   // Commerce rules (paise)
   freeShippingMin: 99900,
   shippingFee: 7900,

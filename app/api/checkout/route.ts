@@ -6,6 +6,7 @@ import { supabaseAdmin } from "@/lib/supabase/admin";
 import { supabaseServer } from "@/lib/supabase/server";
 import { razorpay } from "@/lib/razorpay";
 import { site } from "@/lib/site";
+import { isConfigured } from "@/lib/env";
 import type { Order } from "@/lib/types";
 
 const body = z.object({
@@ -20,8 +21,6 @@ const MESSAGES: Record<string, string> = {
   INVALID_COUPON: "That coupon can’t be applied to this order.",
   BAD_QUANTITY: "Please check the quantities in your bag.",
 };
-
-import { isConfigured } from "@/lib/env";
 
 export async function POST(req: Request) {
   const parsed = body.safeParse(await req.json().catch(() => null));
@@ -59,6 +58,23 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Cash on delivery isn’t available for this order value. Please pay online." }, { status: 400 });
     }
     return NextResponse.json({ orderId: order.id, token: order.access_token, method });
+  }
+
+  const hasLiveRazorpay = Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
+  if (!hasLiveRazorpay) {
+    const demoOrderId = `order_demo_${order.id.replace(/-/g, "").slice(0, 14)}`;
+    await sb.from("orders").update({ razorpay_order_id: demoOrderId }).eq("id", order.id);
+    return NextResponse.json({
+      orderId: order.id,
+      token: order.access_token,
+      method,
+      demoRazorpay: {
+        orderId: demoOrderId,
+        orderNumber: order.order_number,
+        amount: order.total,
+        prefill: { name: c.name, email: c.email, contact: c.phone },
+      },
+    });
   }
 
   try {

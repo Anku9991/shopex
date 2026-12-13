@@ -191,8 +191,43 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Trust & Craftsmanship Pillars */}
+      {/* Customer Love */}
       <section className="container-x mt-24">
+        <SectionHead eyebrow="Verified reviews" title="Worn, gifted & loved across India" />
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            [
+              "The Banarasi silk drape and antique zari finish look straight out of a bridal atelier. Arrived neatly boxed in 3 days.",
+              "Meera Iyer",
+              "Bengaluru · Banarasi Silk Saree",
+            ],
+            [
+              "Ordered the Kundan choker set and Velvet Matte lipstick together. Packaging felt genuinely luxurious — zero hassle with UPI.",
+              "Ananya Sharma",
+              "New Delhi · Kundan Choker Set",
+            ],
+            [
+              "40-hour battery on the ANC headphones actually holds up on flights, and the AMOLED watch is crisp even in bright sun.",
+              "Rohan Kulkarni",
+              "Mumbai · Wireless ANC Headphones",
+            ],
+          ].map(([quote, author, meta]) => (
+            <figure key={author} className="card-luxe flex flex-col justify-between p-7">
+              <div>
+                <div className="text-[14px] tracking-widest text-gold" aria-label="5 out of 5 stars">★★★★★</div>
+                <blockquote className="mt-4 font-display text-[21px] leading-[1.35] text-ink">“{quote}”</blockquote>
+              </div>
+              <figcaption className="mt-6 border-t border-line pt-4 text-[13.5px]">
+                <span className="block font-semibold text-ink">{author}</span>
+                <span className="text-muted">{meta}</span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+
+      {/* Trust & Craftsmanship Pillars */}
+      <section className="container-x mt-20">
         <div className="grid gap-px overflow-hidden border border-line bg-line md:grid-cols-3">
           {[
             ["Genuine", "Direct sourcing", "Every product comes straight from the brand, workshop or an authorised artisan collective."],

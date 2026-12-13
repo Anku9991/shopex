@@ -10,6 +10,8 @@ import { INDIAN_STATES, customerSchema } from "@/lib/validation";
 import { inr } from "@/lib/money";
 import { site } from "@/lib/site";
 
+import { DemoRazorpayModal, type DemoRazorpayPayload } from "@/components/checkout/DemoRazorpayModal";
+
 type Quote = { subtotal: number; mrpTotal: number; discount: number; shipping: number; codFee: number; total: number; coupon: { code: string } | null; couponError: string | null; allAvailable: boolean; lines: { product_id: string; option: string | null; stock: number; ok: boolean; unit_price: number }[] };
 type RzpOptions = Record<string, unknown> & { handler: (r: Record<string, string>) => void };
 declare global { interface Window { Razorpay?: new (o: RzpOptions) => { open: () => void; on: (e: string, cb: (r: { error: { description: string; metadata: { order_id: string } } }) => void) => void } } }
@@ -27,6 +29,7 @@ export function Checkout({ prefill }: { prefill: { name: string; email: string; 
   const [q, setQ] = useState<Quote | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [demoRz, setDemoRz] = useState<{ payload: DemoRazorpayPayload; orderId: string; token: string } | null>(null);
 
   // remember address between visits (on this device only)
   useEffect(() => { try { const s = JSON.parse(localStorage.getItem(LS) ?? "null"); if (s) setForm((f) => ({ ...s, ...Object.fromEntries(Object.entries(f).filter(([, v]) => v)) })); } catch {} }, []);
@@ -67,6 +70,11 @@ export function Checkout({ prefill }: { prefill: { name: string; email: string; 
 
     const done = (id: string, token: string) => { clear(); router.replace(`/order/${id}?t=${token}`); };
     if (d.method === "cod") return done(d.orderId, d.token);
+
+    if (d.demoRazorpay) {
+      setDemoRz({ payload: d.demoRazorpay, orderId: d.orderId, token: d.token });
+      return;
+    }
 
     if (!window.Razorpay) { setError("Payment window didn’t load. Check your connection and try again."); setBusy(false); return; }
     const rz = new window.Razorpay({
@@ -180,6 +188,15 @@ export function Checkout({ prefill }: { prefill: { name: string; email: string; 
             ? <button type="button" onClick={() => { setCoupon(null); setCouponInput(""); }} className="btn-line !px-4">Remove</button>
             : <button type="button" onClick={() => couponInput && setCoupon(couponInput)} className="btn-line !px-4">Apply</button>}
         </div>
+        {!coupon && (
+          <button
+            type="button"
+            onClick={() => { setCouponInput("SHOPEX10"); setCoupon("SHOPEX10"); }}
+            className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-gold/40 bg-paper px-3 py-1 text-[12px] font-medium text-ink transition hover:border-ink"
+          >
+            Tap to apply <b>SHOPEX10</b> · 10% off
+          </button>
+        )}
         {q?.couponError && <p className="mt-2 text-[13px] text-danger">{q.couponError}</p>}
         {q?.coupon && <p className="mt-2 text-[13px] text-success">{q.coupon.code} applied</p>}
 
@@ -198,6 +215,28 @@ export function Checkout({ prefill }: { prefill: { name: string; email: string; 
         </button>
         <p className="mt-3 text-center text-[12.5px] text-muted">By placing this order you agree to our <Link href="/terms" className="underline">terms</Link> and <Link href="/returns" className="underline">returns policy</Link>.</p>
       </aside>
+
+      {demoRz && (
+        <DemoRazorpayModal
+          payload={demoRz.payload}
+          onSuccess={() => {
+            const { orderId, token } = demoRz;
+            setDemoRz(null);
+            clear();
+            router.replace(`/order/${orderId}?t=${token}`);
+          }}
+          onFail={() => {
+            setDemoRz(null);
+            setBusy(false);
+            setError("Demo payment failed. Your items are held for 30 minutes — you can try again or switch to COD.");
+          }}
+          onDismiss={() => {
+            setDemoRz(null);
+            setBusy(false);
+            setError("Payment was cancelled. Your items are held for 30 minutes — you can try again.");
+          }}
+        />
+      )}
     </form>
   );
 }

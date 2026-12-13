@@ -1,5 +1,5 @@
 "use server";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
@@ -9,7 +9,7 @@ import { toPaise } from "@/lib/money";
 
 export type ActionState = { ok?: boolean; error?: string; message?: string } | null;
 const slugify = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^\w\s-]/g, "").trim().replace(/[\s_-]+/g, "-").slice(0, 80);
-const refreshStore = (slug?: string) => { revalidatePath("/", "layout"); if (slug) revalidatePath(`/product/${slug}`); };
+const refreshStore = (slug?: string) => { revalidateTag("catalog", "max"); revalidatePath("/", "layout"); if (slug) revalidatePath(`/product/${slug}`); };
 
 /* ---------------- products ---------------- */
 const productSchema = z.object({
