@@ -1,0 +1,27 @@
+================================================================================
+SHOPEX — FIREBASE GOOGLE SIGN-IN SETUP GUIDE (2 MINUTES)
+================================================================================
+
+1. Go to https://console.firebase.google.com -> Click "Create a project" (or open yours).
+2. Left menu -> Build -> Authentication -> Click "Get started".
+3. Under "Sign-in method" -> Click "Google" -> Toggle Enable ON ->
+   Select your support email -> Click "Save".
+4. Still in Authentication -> Go to "Settings" tab -> "Authorized domains" ->
+   Click "Add domain" -> Add:
+     shopex-one.vercel.app
+   (Also add your custom domain later if you connect one; localhost is already included.)
+5. Top-left gear icon -> "Project settings" -> Scroll down to "Your apps" ->
+   Click the Web icon (</>) -> Register app name "Shopex Web".
+6. From the firebaseConfig shown, copy these 4 values:
+   - apiKey      -> NEXT_PUBLIC_FIREBASE_API_KEY
+   - authDomain  -> NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN
+   - projectId   -> NEXT_PUBLIC_FIREBASE_PROJECT_ID
+   - appId       -> NEXT_PUBLIC_FIREBASE_APP_ID
+7. Open Vercel Dashboard -> Project "shopex" -> Settings -> Environment Variables ->
+   Add those 4 variables (for Production & Preview) -> Click "Save" ->
+   Go to Deployments -> Redeploy.
+8. Also ensure in Supabase -> Authentication -> URL Configuration:
+   - Site URL: https://shopex-one.vercel.app
+   - Redirect URLs: https://shopex-one.vercel.app/auth/callback
+   (Needed for Forgot Password email links!)
+================================================================================
