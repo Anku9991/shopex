@@ -71,7 +71,7 @@ export default async function OrderPage({ params, searchParams }: Props) {
             {o.cod_fee > 0 && <R k="COD handling" v={inr(o.cod_fee)} />}
             <div className="flex justify-between border-t border-line pt-3 text-[17px] font-semibold"><dt>Total</dt><dd>{inr(o.total)}</dd></div>
           </dl>
-          <div><p className="font-semibold">Payment</p><p className="text-muted">{o.payment_method === "cod" ? "Cash on delivery" : "Paid online"} · {o.payment_status === "paid" ? "Paid" : STATUS_LABEL[o.status]}</p></div>
+          <div><p className="font-semibold">Payment</p><p className="text-muted">{o.payment_method === "cod" ? "Cash on delivery" : o.payment_method === "wallet" ? "Shopex Wallet" : "Paid online"} · {o.payment_status === "paid" ? "Paid" : o.payment_status === "refunded" ? "Refunded" : STATUS_LABEL[o.status]}</p></div>
           <div><p className="font-semibold">Delivering to</p><p className="text-muted">{o.customer_name}<br />{a.line1}{a.line2 && <>, {a.line2}</>}<br />{a.city}, {a.state} {a.pincode}<br />{o.phone}</p></div>
         </div>
       </div>

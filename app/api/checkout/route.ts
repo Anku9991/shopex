@@ -13,13 +13,15 @@ const body = z.object({
   customer: customerSchema,
   items: cartItemsSchema,
   coupon: z.string().max(40).nullable().optional(),
-  method: z.enum(["online", "cod"]),
+  method: z.enum(["online", "cod", "wallet"]),
 });
 
 const MESSAGES: Record<string, string> = {
   EMPTY_CART: "Your bag is empty.",
   INVALID_COUPON: "That coupon can’t be applied to this order.",
   BAD_QUANTITY: "Please check the quantities in your bag.",
+  AUTH_REQUIRED: "Please sign in to pay with your Shopex Wallet.",
+  INSUFFICIENT_WALLET: "Your Shopex Wallet balance is lower than the order total. Top up in My Account or choose another method.",
 };
 
 export async function POST(req: Request) {
@@ -48,7 +50,11 @@ export async function POST(req: Request) {
       : key === "PRODUCT_UNAVAILABLE" ? "An item in your bag is no longer available."
       : MESSAGES[key] ?? "We couldn’t place your order. Please try again.";
     if (!MESSAGES[key] && key !== "OUT_OF_STOCK" && key !== "PRODUCT_UNAVAILABLE") console.error("[checkout]", error);
-    return NextResponse.json({ error: msg }, { status: 409 });
+    return NextResponse.json({ error: msg }, { status: key === "AUTH_REQUIRED" ? 401 : 409 });
+  }
+
+  if (method === "wallet") {
+    return NextResponse.json({ orderId: order.id, token: order.access_token, method });
   }
 
   if (method === "cod") {

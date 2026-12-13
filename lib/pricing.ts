@@ -15,7 +15,7 @@ export type QuoteLine = { product_id: string; name: string; slug: string; image:
 import { demoQuote } from "@/lib/demo-catalog";
 
 /** Server-side preview of totals. place_order() in SQL is the final authority. */
-export async function quote(items: z.infer<typeof cartItemsSchema>, couponCode: string | null, method: "online" | "cod") {
+export async function quote(items: z.infer<typeof cartItemsSchema>, couponCode: string | null, method: "online" | "cod" | "wallet") {
   const sb = supabaseAdmin();
   const ids = [...new Set(items.map((i) => i.product_id))];
   const { data: products, error } = await sb.from("products").select("id,name,slug,images,price,mrp,stock,is_active").in("id", ids);

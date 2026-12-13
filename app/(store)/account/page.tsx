@@ -6,7 +6,8 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { getProfile } from "@/lib/auth";
 import { inr } from "@/lib/money";
 import { STATUS_LABEL } from "@/lib/orderView";
-import type { Order } from "@/lib/types";
+import { WalletCard } from "@/components/account/WalletCard";
+import type { Order, WalletTransaction } from "@/lib/types";
 
 export const metadata: Metadata = { title: "My account", robots: { index: false } };
 
@@ -33,8 +34,17 @@ export default async function Account({ searchParams }: { searchParams: Promise<
   const [{ saved, admin_denied }, profile] = await Promise.all([searchParams, getProfile()]);
   if (!profile) redirect("/login?next=/account");
   const sb = await supabaseServer();
-  const { data: orders } = await sb.from("orders").select("*").order("created_at", { ascending: false }).limit(50);
+
+  const [{ data: orders }, { data: txns, error: txErr }] = await Promise.all([
+    sb.from("orders").select("*").order("created_at", { ascending: false }).limit(50),
+    sb.from("wallet_transactions").select("*").order("created_at", { ascending: false }).limit(15),
+  ]);
+
   const list = (orders ?? []) as Order[];
+  const walletReady = !txErr && typeof profile.wallet_balance === "number";
+  const walletBalance = profile.wallet_balance ?? 0;
+  const walletTxns = (txns ?? []) as WalletTransaction[];
+
   return (
     <div className="container-x max-w-4xl pt-12">
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -56,6 +66,8 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           <pre className="mt-2 overflow-x-auto bg-ink p-3 text-[12.5px] text-paper">{`update public.profiles set role = 'admin'\nwhere id = (select id from auth.users where email = '${profile.email ?? "your-email@example.com"}');`}</pre>
         </div>
       )}
+
+      <WalletCard initialBalance={walletBalance} transactions={walletTxns} ready={walletReady} />
 
       <section className="mt-10 border border-line bg-shell/50 p-6">
         <h2 className="text-2xl">Profile details</h2>

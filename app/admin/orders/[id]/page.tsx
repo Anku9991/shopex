@@ -25,7 +25,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
       <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
         <div className="space-y-6">
           <section className="card-admin p-6 print:border-0">
-            <div className="mb-4 flex flex-wrap items-center gap-2"><StatusPill s={o.status} /><StatusPill s={o.payment_status} /><span className="text-[13px] text-muted">{o.payment_method === "cod" ? "Cash on delivery" : `Razorpay ${o.razorpay_payment_id ?? o.razorpay_order_id ?? ""}`}</span></div>
+            <div className="mb-4 flex flex-wrap items-center gap-2"><StatusPill s={o.status} /><StatusPill s={o.payment_status} /><span className="text-[13px] text-muted">{o.payment_method === "cod" ? "Cash on delivery" : o.payment_method === "wallet" ? "Shopex Wallet" : `Razorpay ${o.razorpay_payment_id ?? o.razorpay_order_id ?? ""}`}</span></div>
             <ul className="divide-y divide-line">
               {o.order_items!.map((it) => (
                 <li key={it.id} className="flex items-center gap-4 py-3">

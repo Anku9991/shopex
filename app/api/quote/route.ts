@@ -4,7 +4,7 @@ import { isConfigured } from "@/lib/env";
 import { demoQuote } from "@/lib/demo-catalog";
 import { cartItemsSchema, quote } from "@/lib/pricing";
 
-const body = z.object({ items: cartItemsSchema, coupon: z.string().max(40).nullable().optional(), method: z.enum(["online", "cod"]).default("online") });
+const body = z.object({ items: cartItemsSchema, coupon: z.string().max(40).nullable().optional(), method: z.enum(["online", "cod", "wallet"]).default("online") });
 
 export async function POST(req: Request) {
   const parsed = body.safeParse(await req.json().catch(() => null));

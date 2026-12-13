@@ -482,7 +482,7 @@ export const DEMO_PRODUCTS: Product[] = [
 export function demoQuote(
   items: { product_id: string; quantity: number; option?: string | null }[],
   couponCode: string | null,
-  method: "online" | "cod",
+  method: "online" | "cod" | "wallet",
 ) {
   const map = new Map(DEMO_PRODUCTS.map((x) => [x.id, x]));
   const lines = items.map((i) => {

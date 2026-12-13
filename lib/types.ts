@@ -22,11 +22,22 @@ export type Order = {
   email: string; phone: string; customer_name: string;
   shipping_address: { line1: string; line2?: string; city: string; state: string; pincode: string };
   subtotal: number; discount: number; shipping_fee: number; cod_fee: number; total: number;
-  coupon_code: string | null; payment_method: "online" | "cod"; payment_status: PaymentStatus;
+  coupon_code: string | null; payment_method: "online" | "cod" | "wallet"; payment_status: PaymentStatus;
   status: OrderStatus; razorpay_order_id: string | null; razorpay_payment_id: string | null;
   tracking_number: string | null; courier: string | null; admin_note: string | null;
   created_at: string; updated_at: string;
   order_items?: OrderItem[];
+};
+
+export type WalletTransaction = {
+  id: number;
+  user_id: string;
+  amount: number;
+  balance_after: number;
+  kind: "topup" | "purchase" | "refund";
+  note: string | null;
+  order_id: string | null;
+  created_at: string;
 };
 
 export type OrderItem = {

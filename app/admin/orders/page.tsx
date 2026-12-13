@@ -37,7 +37,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<{
                 <Td><Link href={`/admin/orders/${o.id}`} className="font-semibold hover:underline">{o.order_number}</Link><div className="text-[12px] text-muted">{new Date(o.created_at).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</div></Td>
                 <Td>{o.customer_name}<div className="text-[12px] text-muted">{o.phone} · {o.shipping_address.city}</div></Td>
                 <Td>{o.order_items?.reduce((s, i) => s + i.quantity, 0)}</Td>
-                <Td><span className="mr-2 text-[13px]">{o.payment_method === "cod" ? "COD" : "Online"}</span><StatusPill s={o.payment_status} /></Td>
+                <Td><span className="mr-2 text-[13px]">{o.payment_method === "cod" ? "COD" : o.payment_method === "wallet" ? "Wallet" : "Online"}</span><StatusPill s={o.payment_status} /></Td>
                 <Td><StatusPill s={o.status} /></Td>
                 <Td className="text-right font-medium">{inr(o.total)}</Td>
               </tr>

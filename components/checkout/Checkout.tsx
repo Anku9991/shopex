@@ -18,12 +18,12 @@ declare global { interface Window { Razorpay?: new (o: RzpOptions) => { open: ()
 
 const LS = "shopex.checkout.v1";
 
-export function Checkout({ prefill }: { prefill: { name: string; email: string; phone: string } }) {
+export function Checkout({ prefill, walletBalance = 0, signedIn = false }: { prefill: { name: string; email: string; phone: string }; walletBalance?: number; signedIn?: boolean }) {
   const { lines, ready, clear } = useCart();
   const router = useRouter();
   const [form, setForm] = useState({ ...prefill, line1: "", line2: "", city: "", state: "", pincode: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [method, setMethod] = useState<"online" | "cod">("online");
+  const [method, setMethod] = useState<"online" | "cod" | "wallet">("online");
   const [couponInput, setCouponInput] = useState("");
   const [coupon, setCoupon] = useState<string | null>(null);
   const [q, setQ] = useState<Quote | null>(null);
@@ -69,7 +69,7 @@ export function Checkout({ prefill }: { prefill: { name: string; email: string; 
     if (!r?.ok || !d) { setError(d?.error ?? "Network error. Please try again."); setBusy(false); refresh(); return; }
 
     const done = (id: string, token: string) => { clear(); router.replace(`/order/${id}?t=${token}`); };
-    if (d.method === "cod") return done(d.orderId, d.token);
+    if (d.method === "cod" || d.method === "wallet") return done(d.orderId, d.token);
 
     if (d.demoRazorpay) {
       setDemoRz({ payload: d.demoRazorpay, orderId: d.orderId, token: d.token });
@@ -153,6 +153,38 @@ export function Checkout({ prefill }: { prefill: { name: string; email: string; 
                 <span><span className="block font-medium">{t}</span><span className="text-[14px] text-muted">{s}</span></span>
               </label>
             ))}
+            {(() => {
+              const total = q?.total ?? 0;
+              const enough = signedIn && q && walletBalance >= total;
+              return (
+                <label className={`flex items-start gap-4 p-5 has-[:checked]:bg-blush-soft ${enough ? "cursor-pointer" : "cursor-not-allowed opacity-75"}`}>
+                  <input
+                    type="radio"
+                    name="method"
+                    value="wallet"
+                    disabled={!enough}
+                    checked={method === "wallet"}
+                    onChange={() => setMethod("wallet")}
+                    className="mt-1 size-4 accent-[#22121a]"
+                  />
+                  <span className="flex-1">
+                    <span className="flex flex-wrap items-center justify-between gap-2 font-medium">
+                      <span>Shopex Wallet</span>
+                      {signedIn && <span className="text-[13px] font-semibold text-gold">Balance: {inr(walletBalance)}</span>}
+                    </span>
+                    <span className="mt-0.5 block text-[14px] text-muted">
+                      {!signedIn ? (
+                        <><Link href="/login?next=/checkout" className="underline text-ink">Sign in</Link> to pay using your wallet balance.</>
+                      ) : q && walletBalance < total ? (
+                        <>Need {inr(total - walletBalance)} more · <Link href="/account" className="underline text-ink">Add money in My Account</Link></>
+                      ) : (
+                        "Instant 1-tap checkout from your Shopex Wallet balance"
+                      )}
+                    </span>
+                  </span>
+                </label>
+              );
+            })()}
           </div>
         </section>
       </div>
@@ -210,8 +242,8 @@ export function Checkout({ prefill }: { prefill: { name: string; email: string; 
         {q && q.mrpTotal > q.total && <p className="mt-1 text-[13px] text-success">You save {inr(q.mrpTotal - q.total + q.shipping + q.codFee)} on MRP</p>}
 
         {error && <p role="alert" className="mt-5 border border-danger/30 bg-white p-3 text-[14px] text-danger">{error}</p>}
-        <button disabled={busy || !q || unavailable.length > 0} className="btn-dark mt-6 w-full !h-14 text-[15.5px]">
-          <Lock size={16} /> {busy ? "Placing order…" : method === "cod" ? `Place order · ${q ? inr(q.total) : ""}` : `Pay ${q ? inr(q.total) : ""}`}
+        <button disabled={busy || !q || unavailable.length > 0 || (method === "wallet" && (!signedIn || walletBalance < q.total))} className="btn-dark mt-6 w-full !h-14 text-[15.5px]">
+          <Lock size={16} /> {busy ? "Placing order…" : method === "cod" ? `Place order · ${q ? inr(q.total) : ""}` : method === "wallet" ? `Pay ${q ? inr(q.total) : ""} with Wallet` : `Pay ${q ? inr(q.total) : ""}`}
         </button>
         <p className="mt-3 text-center text-[12.5px] text-muted">By placing this order you agree to our <Link href="/terms" className="underline">terms</Link> and <Link href="/returns" className="underline">returns policy</Link>.</p>
       </aside>

@@ -17,11 +17,13 @@ type Props = {
   onSuccess: () => void;
   onFail: () => void;
   onDismiss: () => void;
+  onVerify?: (payload: DemoRazorpayPayload) => Promise<boolean>;
+  onSimulateFail?: (payload: DemoRazorpayPayload) => Promise<void>;
 };
 
 type Tab = "upi" | "card" | "netbanking" | "wallet";
 
-export function DemoRazorpayModal({ payload, onSuccess, onFail, onDismiss }: Props) {
+export function DemoRazorpayModal({ payload, onSuccess, onFail, onDismiss, onVerify, onSimulateFail }: Props) {
   const [mounted, setMounted] = useState(false);
   const [tab, setTab] = useState<Tab>("upi");
   const [upiId, setUpiId] = useState("success@razorpay");
@@ -40,6 +42,16 @@ export function DemoRazorpayModal({ payload, onSuccess, onFail, onDismiss }: Pro
   async function simulatePay() {
     setBusy(true);
     setErr("");
+    if (onVerify) {
+      const ok = await onVerify(payload);
+      if (!ok) {
+        setBusy(false);
+        setErr("Could not verify demo payment. Please try again.");
+        return;
+      }
+      onSuccess();
+      return;
+    }
     const res = await fetch("/api/payment/verify", {
       method: "POST",
       headers: { "content-type": "application/json" },
@@ -55,6 +67,12 @@ export function DemoRazorpayModal({ payload, onSuccess, onFail, onDismiss }: Pro
 
   async function simulateFailure() {
     setBusy(true);
+    if (onSimulateFail) {
+      await onSimulateFail(payload);
+      setBusy(false);
+      onFail();
+      return;
+    }
     await fetch("/api/payment/verify", {
       method: "POST",
       headers: { "content-type": "application/json" },

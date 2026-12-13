@@ -8,6 +8,7 @@ export type UserProfile = {
   full_name: string | null;
   phone: string | null;
   role: string;
+  wallet_balance?: number;
   email?: string;
 };
 
