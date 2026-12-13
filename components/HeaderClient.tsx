@@ -32,7 +32,13 @@ export function SearchBar() {
   const [q, setQ] = useState("");
   const router = useRouter();
   const ref = useRef<HTMLInputElement>(null);
-  useEffect(() => { if (open) ref.current?.focus(); }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    ref.current?.focus();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   const submit = (e: React.FormEvent) => { e.preventDefault(); if (q.trim()) { router.push(`/shop?q=${encodeURIComponent(q.trim())}`); setOpen(false); } };
   return (
     <>
@@ -41,7 +47,7 @@ export function SearchBar() {
         <input value={q} onChange={(e) => setQ(e.target.value)} type="search" placeholder="Search Shopex" aria-label="Search products"
           className="h-11 w-56 rounded-full border border-line bg-white pl-10 pr-4 text-[15px] outline-none transition-all focus:w-72 focus:border-ink xl:w-64" />
       </form>
-      <button onClick={() => setOpen(true)} aria-label="Search" className="grid size-11 place-items-center rounded-full hover:bg-shell md:hidden"><Search size={20} strokeWidth={1.6} /></button>
+      <button type="button" onClick={() => setOpen(true)} aria-label="Search" className="grid size-11 place-items-center rounded-full hover:bg-shell md:hidden"><Search size={20} strokeWidth={1.6} /></button>
       {open && (
         <div className="fixed inset-x-0 top-0 z-[80] border-b border-line bg-paper p-4 shadow-lg md:hidden">
           <form onSubmit={submit} role="search" className="flex items-center gap-2">
@@ -56,16 +62,23 @@ export function SearchBar() {
 
 export function MobileMenu({ nav }: { nav: { href: string; label: string }[] }) {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
+  }, [open]);
   return (
     <>
-      <button onClick={() => setOpen(true)} aria-label="Open menu" className="-ml-2 grid size-11 place-items-center lg:hidden"><Menu size={22} strokeWidth={1.6} /></button>
+      <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" className="-ml-2 grid size-11 place-items-center lg:hidden"><Menu size={22} strokeWidth={1.6} /></button>
       <div onClick={() => setOpen(false)} className={`fixed inset-0 z-[60] bg-ink/40 transition-opacity lg:hidden ${open ? "opacity-100" : "pointer-events-none opacity-0"}`} />
       <nav aria-label="Menu" inert={!open} className={`fixed inset-y-0 left-0 z-[70] flex w-[86%] max-w-sm flex-col bg-paper transition-[transform,visibility] duration-300 lg:hidden ${open ? "visible translate-x-0" : "invisible -translate-x-full"}`}>
         <div className="flex items-center justify-between border-b border-line px-5 py-4">
           <span className="font-script text-4xl text-gold">Shopex</span>
-          <button onClick={() => setOpen(false)} aria-label="Close menu" className="grid size-11 place-items-center"><X size={20} /></button>
+          <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="grid size-11 place-items-center"><X size={20} /></button>
         </div>
-        <ul className="flex-1 divide-y divide-line px-5">
+        <ul className="flex-1 divide-y divide-line overflow-y-auto px-5">
           {[...nav, { href: "/shop?sort=new", label: "New in" }, { href: "/shop", label: "Shop all" }].map((n) => (
             <li key={n.href}><Link onClick={() => setOpen(false)} href={n.href} className="block py-4 font-display text-2xl">{n.label}</Link></li>
           ))}

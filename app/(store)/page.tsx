@@ -65,7 +65,7 @@ export default async function Home() {
                         src={c.image_url}
                         alt={c.name}
                         fill
-                        priority
+                        priority={i < 2}
                         sizes="(max-width:1024px) 50vw, 22vw"
                         className="object-cover transition-transform duration-700 group-hover:scale-105"
                       />
@@ -113,8 +113,8 @@ export default async function Home() {
         <section className="container-x pt-20">
           <SectionHead eyebrow="Most coveted" title="Loved by Shopex customers" href="/shop" cta="Shop all" />
           <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 lg:grid-cols-4">
-            {best.items.map((p, i) => (
-              <ProductCard key={p.id} p={p} priority={i < 4} />
+            {best.items.map((p) => (
+              <ProductCard key={p.id} p={p} />
             ))}
           </div>
         </section>

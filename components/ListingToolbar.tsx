@@ -14,11 +14,11 @@ export function ListingToolbar({ total, sort, price, inStock }: { total: number;
     u.delete("page");
     start(() => router.push(`${path}?${u}`, { scroll: false }));
   };
-  const sel = "h-11 rounded-[3px] border border-line bg-white px-3 pr-8 text-[14.5px] outline-none focus:border-ink";
+  const sel = "h-11 w-full rounded-[3px] border border-line bg-white px-3 pr-8 text-[14.5px] outline-none focus:border-ink sm:w-auto";
   return (
-    <div className={`mb-8 flex flex-wrap items-center gap-3 border-y border-line py-3 transition-opacity ${pending ? "opacity-60" : ""}`}>
-      <span className="mr-auto text-[14px] text-muted">{total} {total === 1 ? "product" : "products"}</span>
-      <label className="flex h-11 cursor-pointer items-center gap-2 text-[14.5px]">
+    <div className={`mb-8 grid grid-cols-2 items-center gap-3 border-y border-line py-3 transition-opacity sm:flex sm:flex-wrap ${pending ? "opacity-60" : ""}`}>
+      <span className="text-[14px] text-muted sm:mr-auto">{total} {total === 1 ? "product" : "products"}</span>
+      <label className="flex h-11 cursor-pointer items-center justify-end gap-2 text-[14.5px] sm:justify-start">
         <input type="checkbox" checked={inStock} onChange={(e) => set("stock", e.target.checked ? "1" : "")} className="size-4 accent-[#22121a]" />
         In stock only
       </label>

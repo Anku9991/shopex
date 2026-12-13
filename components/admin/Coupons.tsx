@@ -5,7 +5,7 @@ import { saveCoupon, toggleCoupon, type ActionState } from "@/app/admin/actions"
 export function CouponToggle({ code, value }: { code: string; value: boolean }) {
   const [on, set] = useOptimistic(value); const [, start] = useTransition();
   return (
-    <button role="switch" aria-checked={on} aria-label={`Activate ${code}`} onClick={() => start(async () => { set(!on); await toggleCoupon(code, !on); })}
+    <button type="button" role="switch" aria-checked={on} aria-label={`Activate ${code}`} onClick={() => start(async () => { set(!on); await toggleCoupon(code, !on); })}
       className={`relative h-6 w-11 rounded-full transition ${on ? "bg-ink" : "bg-line"}`}><span className={`absolute top-0.5 size-5 rounded-full bg-white shadow transition-all ${on ? "left-[22px]" : "left-0.5"}`} /></button>
   );
 }

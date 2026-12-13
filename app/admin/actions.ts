@@ -33,6 +33,10 @@ const productSchema = z.object({
   is_featured: z.string().optional(),
 }).refine((v) => v.mrp >= v.price, { message: "MRP can’t be lower than the selling price", path: ["mrp"] });
 
+const parseJson = <T,>(raw: string, fallback: T): T => {
+  try { return JSON.parse(raw) as T; } catch { return fallback; }
+};
+
 export async function saveProduct(_: ActionState, fd: FormData): Promise<ActionState> {
   const me = await requireAdmin();
   const parsed = productSchema.safeParse(Object.fromEntries(fd));
@@ -43,8 +47,8 @@ export async function saveProduct(_: ActionState, fd: FormData): Promise<ActionS
     category_id: v.category_id, price: toPaise(v.price), mrp: toPaise(v.mrp), sku: v.sku || null,
     low_stock_threshold: v.low_stock_threshold, option_label: v.option_label || null,
     options: (v.options ?? "").split(",").map((s) => s.trim()).filter(Boolean),
-    badge: v.badge || null, images: JSON.parse(v.images) as string[],
-    details: (JSON.parse(v.details) as { label: string; value: string }[]).filter((d) => d.label && d.value),
+    badge: v.badge || null, images: parseJson<string[]>(v.images, []),
+    details: parseJson<{ label: string; value: string }[]>(v.details, []).filter((d) => d.label && d.value),
     is_active: v.is_active === "on", is_featured: v.is_featured === "on",
   };
   const sb = await supabaseServer();
