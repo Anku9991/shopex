@@ -2,14 +2,18 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RotateCcw, ShieldCheck, Truck } from "lucide-react";
-import { getProduct, getRelated } from "@/lib/catalog";
+import { getProduct, getRelated, listProducts } from "@/lib/catalog";
 import { inr, percentOff } from "@/lib/money";
 import { site } from "@/lib/site";
 import { Gallery } from "@/components/product/Gallery";
 import { BuyBox } from "@/components/product/BuyBox";
 import { ProductCard } from "@/components/ProductCard";
 
-export const revalidate = 60;
+export const revalidate = 120;
+export async function generateStaticParams() {
+  const { items } = await listProducts({ limit: 100 });
+  return items.map((p) => ({ slug: p.slug }));
+}
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

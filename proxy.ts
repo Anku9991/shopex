@@ -4,6 +4,19 @@ import { createServerClient } from "@supabase/ssr";
 /** Keeps the Supabase session fresh and guards /admin and /account. */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
+  const path = request.nextUrl.pathname;
+  const hasSessionCookie = request.cookies.getAll().some((c) => c.name.startsWith("sb-") && c.name.includes("auth-token"));
+
+  if (!hasSessionCookie) {
+    if (path.startsWith("/admin") || path.startsWith("/account")) {
+      const to = request.nextUrl.clone();
+      to.pathname = "/login";
+      to.search = `?next=${encodeURIComponent(path)}`;
+      return NextResponse.redirect(to);
+    }
+    return response;
+  }
+
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   if (!url || !key) return response;
 
@@ -19,7 +32,6 @@ export async function proxy(request: NextRequest) {
   });
   const { data: { user } } = await sb.auth.getUser();
 
-  const path = request.nextUrl.pathname;
   if (!user && (path.startsWith("/admin") || path.startsWith("/account"))) {
     const to = request.nextUrl.clone();
     to.pathname = "/login";
@@ -30,5 +42,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/account/:path*", "/login", "/auth/:path*", "/checkout"],
+  matcher: ["/admin/:path*", "/account/:path*", "/auth/:path*"],
 };

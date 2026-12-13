@@ -188,3 +188,4 @@ begin
 end $$;
 
 revoke execute on function public.credit_wallet from public, anon, authenticated;
+notify pgrst, 'reload schema';

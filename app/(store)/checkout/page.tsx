@@ -4,6 +4,7 @@ import { getProfile } from "@/lib/auth";
 import { isConfigured } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Checkout", robots: { index: false } };
+export const dynamic = "force-dynamic";
 
 export default async function CheckoutPage() {
   const profile = isConfigured() ? await getProfile().catch(() => null) : null;

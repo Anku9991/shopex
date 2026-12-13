@@ -18,6 +18,8 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
 };
 
+export const preferredRegion = "bom1";
+
 export const viewport: Viewport = { themeColor: "#eba6b1", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

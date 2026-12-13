@@ -18,10 +18,12 @@ export function WalletCard({
   initialBalance,
   transactions,
   ready,
+  reason = "",
 }: {
   initialBalance: number;
   transactions: WalletTransaction[];
   ready: boolean;
+  reason?: string;
 }) {
   const router = useRouter();
   const [balance, setBalance] = useState(initialBalance);
@@ -114,7 +116,7 @@ export function WalletCard({
           </div>
           {!ready && (
             <p className="mt-4 rounded border border-amber-300/30 bg-black/25 px-3 py-2 text-[12.5px] text-amber-200">
-              Wallet SQL migration pending — run <code>0002_wallet.sql</code> in Supabase SQL Editor to activate top-ups.
+              Wallet SQL pending on project <code>uxlaonztnirlcsbacsyn</code>{reason ? ` (${reason})` : ""}. Run <code>0002_wallet.sql</code> in that project’s SQL Editor + <code>notify pgrst, &apos;reload schema&apos;;</code>.
             </p>
           )}
         </div>
@@ -152,7 +154,7 @@ export function WalletCard({
                 className="field !h-11 pl-8"
               />
             </div>
-            <button disabled={busy || !ready} className="btn-gold !h-11 shrink-0 !px-5">
+            <button disabled={busy} className="btn-gold !h-11 shrink-0 !px-5">
               <Plus size={16} /> {busy ? "Opening…" : "Add money"}
             </button>
           </div>

@@ -30,19 +30,24 @@ async function updateProfile(formData: FormData) {
   redirect("/account?saved=1");
 }
 
+import { supabaseAdmin } from "@/lib/supabase/admin";
+
 export default async function Account({ searchParams }: { searchParams: Promise<{ saved?: string; admin_denied?: string }> }) {
   const [{ saved, admin_denied }, profile] = await Promise.all([searchParams, getProfile()]);
   if (!profile) redirect("/login?next=/account");
   const sb = await supabaseServer();
 
-  const [{ data: orders }, { data: txns, error: txErr }] = await Promise.all([
+  const adminSb = process.env.SUPABASE_SERVICE_ROLE_KEY ? supabaseAdmin() : sb;
+  const [{ data: orders }, { data: profRow, error: profErr }, { data: txns, error: txErr }] = await Promise.all([
     sb.from("orders").select("*").order("created_at", { ascending: false }).limit(50),
-    sb.from("wallet_transactions").select("*").order("created_at", { ascending: false }).limit(15),
+    adminSb.from("profiles").select("wallet_balance").eq("id", profile.id).maybeSingle(),
+    adminSb.from("wallet_transactions").select("*").eq("user_id", profile.id).order("created_at", { ascending: false }).limit(15),
   ]);
 
   const list = (orders ?? []) as Order[];
-  const walletReady = !txErr && typeof profile.wallet_balance === "number";
-  const walletBalance = profile.wallet_balance ?? 0;
+  const walletReady = !profErr && !txErr && typeof profRow?.wallet_balance === "number";
+  const walletReason = profErr?.message || txErr?.message || (typeof profRow?.wallet_balance !== "number" ? "profiles.wallet_balance column not found" : "");
+  const walletBalance = typeof profRow?.wallet_balance === "number" ? profRow.wallet_balance : (profile.wallet_balance ?? 0);
   const walletTxns = (txns ?? []) as WalletTransaction[];
 
   return (
@@ -67,7 +72,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
         </div>
       )}
 
-      <WalletCard initialBalance={walletBalance} transactions={walletTxns} ready={walletReady} />
+      <WalletCard initialBalance={walletBalance} transactions={walletTxns} ready={walletReady} reason={walletReason} />
 
       <section className="mt-10 border border-line bg-shell/50 p-6">
         <h2 className="text-2xl">Profile details</h2>
