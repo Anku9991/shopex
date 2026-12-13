@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #fffbf8;
+  --color-shell: #f7efea;
+  --color-ink: #22121a;
+  --color-muted: #6f5b63;
+  --color-line: #ebdfd8;
+  --color-blush: #eba6b1;
+  --color-blush-soft: #f9e5e8;
+  --color-gold: #a8870b;
+  --color-gold-bright: #d6b324;
+  --color-plum: #3a1c2a;
+  --color-maroon: #7b1e3a;
+  --color-success: #1f7a4d;
+  --color-danger: #b4232f;
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bodoni), "Didot", Georgia, serif;
+  --font-script: var(--font-allura), cursive;
+
+  --ease-out-soft: cubic-bezier(.2,.7,.2,1);
+}
+
+@layer base {
+  html { overflow-x: clip; -webkit-text-size-adjust: 100%; scroll-padding-top: 96px; }
+  body { overflow-x: clip; @apply bg-paper text-ink font-sans antialiased; font-size: 15.5px; line-height: 1.6; }
+  h1, h2, h3 { @apply font-display; font-weight: 500; letter-spacing: -0.01em; line-height: 1.06; text-wrap: balance; }
+  ::selection { background: var(--color-blush); color: var(--color-ink); }
+  :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 2px; }
+  input, select, textarea { font-size: 16px; }
+}
+
+@utility container-x { @apply mx-auto w-full max-w-[1320px] px-5 md:px-8; }
+@utility btn { @apply inline-flex h-12 items-center justify-center gap-2 rounded-[3px] px-7 text-[14.5px] font-semibold tracking-[0.01em] transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50; }
+@utility btn-dark { @apply btn bg-ink text-paper hover:bg-plum; }
+@utility btn-gold { @apply btn bg-gold text-white hover:bg-[#8f7209]; }
+@utility btn-line { @apply btn border border-ink/80 bg-transparent text-ink hover:bg-ink hover:text-paper; }
+@utility btn-light { @apply btn bg-paper text-ink hover:bg-white; }
+@utility eyebrow { @apply text-[12.5px] font-semibold uppercase tracking-[0.14em] text-muted; }
+@utility field { @apply h-12 w-full rounded-[3px] border border-line bg-white px-4 text-ink outline-none transition placeholder:text-muted/70 focus:border-ink; }
+@utility label { @apply mb-1.5 block text-[13.5px] font-medium text-ink; }
+@utility link-u { @apply underline decoration-ink/30 underline-offset-4 hover:decoration-ink; }
+@utility card-admin { @apply rounded-md border border-line bg-white; }
+@utility card-luxe { @apply border border-line/70 bg-paper shadow-[0_12px_36px_-18px_rgba(34,18,26,0.12)]; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
