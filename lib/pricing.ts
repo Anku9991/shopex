@@ -12,11 +12,14 @@ export const cartItemsSchema = z.array(z.object({
 
 export type QuoteLine = { product_id: string; name: string; slug: string; image: string | null; option: string | null; unit_price: number; mrp: number; quantity: number; stock: number; ok: boolean };
 
+import { demoQuote } from "@/lib/demo-catalog";
+
 /** Server-side preview of totals. place_order() in SQL is the final authority. */
 export async function quote(items: z.infer<typeof cartItemsSchema>, couponCode: string | null, method: "online" | "cod") {
   const sb = supabaseAdmin();
   const ids = [...new Set(items.map((i) => i.product_id))];
-  const { data: products } = await sb.from("products").select("id,name,slug,images,price,mrp,stock,is_active").in("id", ids);
+  const { data: products, error } = await sb.from("products").select("id,name,slug,images,price,mrp,stock,is_active").in("id", ids);
+  if (error) return demoQuote(items, couponCode, method);
   const map = new Map((products as Product[] | null ?? []).map((p) => [p.id, p]));
 
   const lines: QuoteLine[] = items.map((i) => {

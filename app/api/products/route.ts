@@ -9,6 +9,7 @@ export async function GET(req: Request) {
   if (!isConfigured()) {
     return NextResponse.json(DEMO_PRODUCTS.filter((p) => ids.includes(p.id)));
   }
-  const { data } = await supabasePublic().from("products").select("*, category:categories(slug,name)").in("id", ids).eq("is_active", true);
+  const { data, error } = await supabasePublic().from("products").select("*, category:categories(slug,name)").in("id", ids).eq("is_active", true);
+  if (error) return NextResponse.json(DEMO_PRODUCTS.filter((p) => ids.includes(p.id)));
   return NextResponse.json(data ?? []);
 }
