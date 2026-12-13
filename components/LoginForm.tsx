@@ -11,13 +11,11 @@ export function LoginForm({ next }: { next: string }) {
   const [showPw, setShowPw] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [info, setInfo] = useState("");
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setErr("");
-    setInfo("");
 
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
       setBusy(false);
@@ -26,9 +24,10 @@ export function LoginForm({ next }: { next: string }) {
     }
 
     const sb = supabaseBrowser();
+    const cleanEmail = email.trim().toLowerCase();
 
     if (mode === "signin") {
-      const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
+      const { error } = await sb.auth.signInWithPassword({ email: cleanEmail, password });
       if (error) {
         setBusy(false);
         const m = error.message.toLowerCase();
@@ -36,7 +35,7 @@ export function LoginForm({ next }: { next: string }) {
           m.includes("invalid login")
             ? "Incorrect email or password. Please check and try again."
             : m.includes("not confirmed")
-              ? "Your email is not confirmed yet. In Supabase → Authentication → Users, confirm this user (or turn off 'Confirm email' under Email Provider)."
+              ? "This account's email isn't confirmed yet. Confirm it in Supabase Authentication → Users (or delete it and create again)."
               : error.message,
         );
         return;
@@ -45,38 +44,38 @@ export function LoginForm({ next }: { next: string }) {
       return;
     }
 
+    if (name.trim().length < 2) {
+      setBusy(false);
+      setErr("Enter your full name.");
+      return;
+    }
     if (password.length < 6) {
       setBusy(false);
       setErr("Password must be at least 6 characters.");
       return;
     }
 
-    const { data, error } = await sb.auth.signUp({
-      email: email.trim(),
-      password,
-      options: {
-        data: name.trim() ? { full_name: name.trim() } : undefined,
-        emailRedirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}`,
-      },
-    });
+    const res = await fetch("/api/auth/signup", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ name: name.trim(), email: cleanEmail, password }),
+    }).catch(() => null);
 
-    if (error) {
+    const data = await res?.json().catch(() => null);
+    if (!res?.ok) {
       setBusy(false);
-      setErr(
-        error.message.toLowerCase().includes("rate limit")
-          ? "Too many verification emails sent right now. Please try again in a few minutes."
-          : error.message,
-      );
+      setErr(data?.error ?? "Could not create account. Please try again.");
       return;
     }
 
-    if (data.session) {
-      window.location.assign(next);
-    } else {
+    const { error: signInErr } = await sb.auth.signInWithPassword({ email: cleanEmail, password });
+    if (signInErr) {
       setBusy(false);
-      setInfo(`Account created for ${email.trim()}. Check your inbox to confirm your email, then sign in.`);
-      setMode("signin");
+      setErr(signInErr.message);
+      return;
     }
+
+    window.location.assign(next);
   }
 
   return (
@@ -86,7 +85,7 @@ export function LoginForm({ next }: { next: string }) {
           type="button"
           role="tab"
           aria-selected={mode === "signin"}
-          onClick={() => { setMode("signin"); setErr(""); setInfo(""); }}
+          onClick={() => { setMode("signin"); setErr(""); }}
           className={`h-10 text-[14px] font-semibold transition ${mode === "signin" ? "bg-paper text-ink shadow-xs" : "text-muted hover:text-ink"}`}
         >
           Sign in
@@ -95,7 +94,7 @@ export function LoginForm({ next }: { next: string }) {
           type="button"
           role="tab"
           aria-selected={mode === "signup"}
-          onClick={() => { setMode("signup"); setErr(""); setInfo(""); }}
+          onClick={() => { setMode("signup"); setErr(""); }}
           className={`h-10 text-[14px] font-semibold transition ${mode === "signup" ? "bg-paper text-ink shadow-xs" : "text-muted hover:text-ink"}`}
         >
           Create account
@@ -156,7 +155,6 @@ export function LoginForm({ next }: { next: string }) {
           </div>
         </div>
         {err && <p role="alert" className="text-[14px] text-danger">{err}</p>}
-        {info && <p role="status" className="border border-line bg-shell/60 p-3 text-[14px] text-ink">{info}</p>}
         <button disabled={busy} className="btn-dark w-full">
           {busy ? (mode === "signin" ? "Signing in…" : "Creating account…") : mode === "signin" ? "Sign in" : "Create account"}
         </button>
